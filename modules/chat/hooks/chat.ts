@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { createChatWithMessage, deleteChat } from "../actions";
+import { createChatWithMessage, deleteChat, getChatById } from "../actions";
 import { toast } from "sonner";
 
 export const useCreateChat = () => {
@@ -39,5 +39,12 @@ export const useDeleteChat = () => {
     onError: () => {
       toast.error("Failed to delete chat");
     },
+  });
+};
+
+export const useGetChatById = (chatId) => {
+  return useQuery({
+    queryKey: ["chats", chatId],
+    queryFn: () => getChatById(chatId),
   });
 };
