@@ -103,15 +103,17 @@ const ChatSideBar = ({ user, chats }) => {
           <div className="flex flex-row justify-between items-center gap-2">
             <span className="truncate flex-1">{chat.title}</span>
             <DropdownMenu>
-              <DropdownMenuTrigger>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 group-hover:opacity-100 hover:bg-sidebar-accent-foreground/10"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <EllipsisIcon className="h-4 w-4" />
-                </Button>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 group-hover:opacity-100 hover:bg-sidebar-accent-foreground/10"
+                    onClick={(e) => e.preventDefault()}
+                  />
+                }
+              >
+                <EllipsisIcon className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
