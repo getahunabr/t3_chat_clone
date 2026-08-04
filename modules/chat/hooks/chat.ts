@@ -26,7 +26,7 @@ export const useCreateChat = () => {
   });
 };
 
-export const useDeleteChat = () => {
+export const useDeleteChat = (chatId) => {
   const queryClient = useQueryClient();
 
   const router = useRouter();

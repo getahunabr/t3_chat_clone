@@ -72,7 +72,7 @@ export function ModelSelector({
   );
   const [searchQuery, setSearchQuery] = useState("");
 
-  const selectedModel = models.find((model) => model.id === selectedModelId);
+  const selectedModel = models?.find((model) => model.id === selectedModelId);
 
   const formatContextLength = (length?: number): string => {
     if (length == null) return "N/A";
@@ -105,37 +105,40 @@ export function ModelSelector({
     setDetailsOpen(true);
   };
 
-  const filteredModels: AIModel[] = models.filter((model: AIModel) => {
-    const query = searchQuery.toLowerCase();
-    return (
-      model.name.toLowerCase().includes(query) ||
-      model.description.toLowerCase().includes(query) ||
-      model.architecture.modality.toLowerCase().includes(query) ||
-      model.id.toLowerCase().includes(query)
-    );
-  });
+  const filteredModels: AIModel[] =
+    models?.filter((model: AIModel) => {
+      const query = searchQuery.toLowerCase();
+      return (
+        model.name.toLowerCase().includes(query) ||
+        model.description.toLowerCase().includes(query) ||
+        model.architecture.modality.toLowerCase().includes(query) ||
+        model.id.toLowerCase().includes(query)
+      );
+    }) ?? [];
 
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            role="combobox"
-            aria-expanded={open}
-            className={cn(
-              "h-8  justify-between gap-2 px-2 text-xs hover:bg-accent",
-              className,
-            )}
-          >
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate font-medium">
-                {selectedModel?.name || "Select Model"}
-              </span>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-50" />
-          </Button>
+        <PopoverTrigger
+          render={
+            <Button
+              variant="ghost"
+              role="combobox"
+              aria-expanded={open}
+              className={cn(
+                "h-8  justify-between gap-2 px-2 text-xs hover:bg-accent",
+                className,
+              )}
+            />
+          }
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate font-medium">
+              {selectedModel?.name || "Select Model"}
+            </span>
+          </div>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-50" />
         </PopoverTrigger>
 
         <PopoverContent className={"w-3xl p-0"} align="start">
@@ -275,7 +278,8 @@ export function ModelSelector({
                       </p>
                       <p className="text-sm font-medium">
                         {formatContextLength(
-                          selectedForDetails.top_provider.max_completion_tokens,
+                          selectedForDetails.top_provider
+                            ?.max_completion_tokens,
                         )}{" "}
                         tokens
                       </p>
@@ -392,12 +396,12 @@ export function ModelSelector({
                       </span>
                       <Badge
                         variant={
-                          selectedForDetails.top_provider.is_moderated
+                          selectedForDetails.top_provider?.is_moderated
                             ? "default"
                             : "secondary"
                         }
                       >
-                        {selectedForDetails.top_provider.is_moderated
+                        {selectedForDetails.top_provider?.is_moderated
                           ? "Enabled"
                           : "Disabled"}
                       </Badge>

@@ -23,6 +23,7 @@ const MessageChatForm = ({ initialMessage, onMessageChange }) => {
       setMessage(initialMessage);
       onMessageChange?.("");
     }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMessage]);
 
   const handleSubmit = async (e) => {
@@ -51,7 +52,7 @@ const MessageChatForm = ({ initialMessage, onMessageChange }) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 // Handle form submission
-                handleSubmit();
+                handleSubmit(e);
               }
             }}
           />

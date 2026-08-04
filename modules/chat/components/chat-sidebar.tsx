@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuGroup,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import UserButton from "@/modules/authentication/components/user-button";
@@ -116,25 +117,20 @@ const ChatSideBar = ({ user, chats }) => {
                 <EllipsisIcon className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="flex flex-row gap-2 cursor-pointer"
                   onClick={(e) => onDelete(e, chat.id)}
                 >
                   <Trash className="h-4 w-4 text-red-500" />
-                  <span className="text-red-500">Delete</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </Link>
-
-        <DeleteChatModal
-          chatId={chat.id}
-          isModalOpen={isModelOpen}
-          setIsModalOpen={setIsModelOpen}
-        />
       </Fragment>
     ));
   };
@@ -212,6 +208,11 @@ const ChatSideBar = ({ user, chats }) => {
           </>
         )}
       </div>
+      <DeleteChatModal
+        chatId={selectedChatId}
+        isModalOpen={isModelOpen}
+        setIsModalOpen={setIsModelOpen}
+      />
 
       <div className="p-4 flex items-center gap-3 border-t border-sidebar-border">
         <UserButton user={user} />

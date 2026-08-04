@@ -1,7 +1,7 @@
 name: "t3-chat-build"
 services:
   db:
-    image: postgres:latest
+    image: postgres:16
     environment:
       POSTGRES_USER: "postgres"
       POSTGRES_PASSWORD: "postgres"
@@ -9,3 +9,8 @@ services:
     ports:
       - "5430:5432"
     restart: always
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

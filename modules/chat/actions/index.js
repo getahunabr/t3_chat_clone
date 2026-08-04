@@ -106,7 +106,7 @@ export const getChatById = async (chatId) => {
     return {
       success: true,
       message: "chat Fetched Successfully!",
-      dat: chat,
+      data: chat,
     };
   } catch (error) {
     console.error("Error fetching chat:", error);

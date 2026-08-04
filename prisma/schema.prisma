@@ -108,7 +108,7 @@ model Message{
   messageRole MessageRole @default(USER)
   messageType MessageType @default(NORMAL)
 
- content String @db.VarChar(1000)
+ content String @db.Text
   model String?
   chatId String
   chat Chat @relation(fields:[chatId], references:[id], onDelete:Cascade)
