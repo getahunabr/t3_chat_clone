@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, Fragment } from "react";
+import { useState, useMemo, Fragment, type ChangeEvent, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
@@ -24,15 +24,26 @@ import {
   DropdownMenuGroup,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import UserButton from "@/modules/authentication/components/user-button";
+import UserButton, {
+  type UserButtonUser,
+} from "@/modules/authentication/components/user-button";
+import type { ChatWithMessages } from "../store/chat-store";
 
-const ChatSideBar = ({ user, chats }) => {
+interface ChatSideBarProps {
+  user: UserButtonUser | null | undefined;
+  chats: ChatWithMessages[] | undefined;
+}
+
+const ChatSideBar = ({ user, chats }: ChatSideBarProps) => {
   const { activeChatId } = useChatStore();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedChatId, setSelectedChatId] = useState(null);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
 
   const filteredChats = useMemo(() => {
+    if (!chats) {
+      return [];
+    }
     if (!searchQuery.trim()) {
       return chats;
     }
@@ -56,7 +67,10 @@ const ChatSideBar = ({ user, chats }) => {
     const lastWeek = new Date(today);
     lastWeek.setDate(lastWeek.getDate() - 7);
 
-    const groups = {
+    const groups: Record<
+      "today" | "yesterday" | "lastWeek" | "older",
+      ChatWithMessages[]
+    > = {
       today: [],
       yesterday: [],
       lastWeek: [],
@@ -80,17 +94,17 @@ const ChatSideBar = ({ user, chats }) => {
     return groups;
   }, [filteredChats]);
 
-  const handleSearchChange = (e) => {
+  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
   };
 
-  const onDelete = (e, chatId) => {
+  const onDelete = (e: MouseEvent, chatId: string) => {
     e.preventDefault();
     e.stopPropagation();
     setSelectedChatId(chatId);
     setIsModelOpen(true);
   };
-  const renderChatList = (chatList) => {
+  const renderChatList = (chatList: ChatWithMessages[]) => {
     if (chatList.length === 0) return null;
     return chatList.map((chat) => (
       <Fragment key={chat.id}>

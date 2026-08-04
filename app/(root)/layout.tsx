@@ -7,7 +7,7 @@ import { currentUser } from "@/modules/authentication/actions";
 import Header from "@/modules/chat/components/header";
 import { getAllChats } from "@/modules/chat/actions";
 
-const layout = async ({ children }) => {
+const layout = async ({ children }: { children: React.ReactNode }) => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });

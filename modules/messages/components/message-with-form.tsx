@@ -2,6 +2,7 @@
 
 import { Fragment, useState, useEffect, useMemo, useRef } from "react";
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { useGetChatById } from "@/modules/chat/hooks/chat";
 
 import {
@@ -23,6 +24,7 @@ import {
   PromptInputTextarea,
   PromptInputFooter,
   PromptInputTools,
+  type PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { Spinner } from "@/components/ui/spinner";
@@ -38,41 +40,53 @@ import {
   SearchIcon,
 } from "lucide-react";
 
-const MessageWithForm = ({ chatId }) => {
+type ChatUIMessage = UIMessage & { createdAt?: Date };
+
+const MessageWithForm = ({ chatId }: { chatId: string }) => {
   const { data: models, isPending: isModelLoading } = useAIModels();
   const { data, isPending } = useGetChatById(chatId);
 
   const { hasChatBeenTriggered, markChatAsTriggered } = useChatStore();
-  const [selectedModel, setSelectedModel] = useState(data?.data?.model);
+  const [selectedModel, setSelectedModel] = useState<string | undefined>(
+    undefined,
+  );
   const [input, setInput] = useState("");
+
+  // The model the chat runs with: the user's explicit pick, falling back to
+  // the model the chat was created with (derived from the query, not synced
+  // into state).
+  const activeModel = selectedModel ?? data?.data?.model;
 
   const hasAutoTrigged = useRef(false);
   const searchParams = useSearchParams();
   const router = useRouter();
   const shouldAutoTriggered = searchParams.get("autoTrigger") === "true";
 
-  const initialMessages = useMemo(() => {
+  const initialMessages = useMemo<ChatUIMessage[]>(() => {
     if (!data?.data?.messages) return [];
 
     return data.data.messages
       .filter((msg) => msg.content && msg.content.trim() !== "" && msg.id)
       .map((msg) => {
+        const role =
+          msg.messageRole === "USER" ? ("user" as const) : ("assistant" as const);
+
         try {
-          const parts = JSON.parse(msg.content);
+          const parts: unknown = JSON.parse(msg.content);
 
           return {
             id: msg.id,
-            role: msg.messageRole.toLowerCase(),
+            role,
             parts: Array.isArray(parts)
-              ? parts
-              : [{ type: "text", text: msg.content }],
+              ? (parts as UIMessage["parts"])
+              : [{ type: "text" as const, text: msg.content }],
             createdAt: msg.createdAt,
           };
         } catch (error) {
           return {
             id: msg.id,
-            role: msg.messageRole.toLowerCase(),
-            parts: [{ type: "text", text: msg.content }],
+            role,
+            parts: [{ type: "text" as const, text: msg.content }],
             createdAt: msg.createdAt,
           };
         }
@@ -81,21 +95,15 @@ const MessageWithForm = ({ chatId }) => {
 
   const { stop, messages, status, sendMessage, regenerate } = useChat({
     id: chatId,
-    initialMessages: [],
-    api: "/api/chat",
+    messages: [],
+    transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
-
-  useEffect(() => {
-    if (data?.data?.model && !selectedModel) {
-      setSelectedModel(data?.data?.model);
-    }
-  }, [data, selectedModel]);
 
   useEffect(() => {
     if (hasAutoTrigged.current) return;
     if (!shouldAutoTriggered) return;
     if (hasChatBeenTriggered(chatId)) return;
-    if (!selectedModel) return;
+    if (!activeModel) return;
     if (initialMessages.length === 0) return;
 
     const lastMessages = initialMessages[initialMessages.length - 1];
@@ -107,7 +115,7 @@ const MessageWithForm = ({ chatId }) => {
       { text: "" },
       {
         body: {
-          model: selectedModel,
+          model: activeModel,
           chatId,
           skipUserMessage: true,
         },
@@ -117,7 +125,7 @@ const MessageWithForm = ({ chatId }) => {
   }, [
     shouldAutoTriggered,
     chatId,
-    selectedModel,
+    activeModel,
     initialMessages,
     markChatAsTriggered,
     hasChatBeenTriggered,
@@ -133,15 +141,16 @@ const MessageWithForm = ({ chatId }) => {
     );
   }
 
-  const handleSubmit = (message) => {
+  const handleSubmit = (message: PromptInputMessage) => {
     console.log("handleSubmit called with:", message);
-    if (!message?.text?.trim()) return;
+    const text = message?.text;
+    if (!text?.trim()) return;
 
     sendMessage(
-      { text: message.text },
+      { text },
       {
         body: {
-          model: selectedModel,
+          model: activeModel,
           chatId,
         },
       },
@@ -231,7 +240,7 @@ const MessageWithForm = ({ chatId }) => {
               ) : (
                 <ModelSelector
                   models={models?.models}
-                  selectedModelId={selectedModel}
+                  selectedModelId={activeModel}
                   onModelSelect={setSelectedModel}
                 />
               )}

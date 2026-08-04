@@ -5,7 +5,7 @@ import { useGetChatById } from "@/modules/chat/hooks/chat";
 import { useChatStore } from "@/modules/chat/store/chat-store";
 import { useEffect } from "react";
 
-const ActiveChatLoader = ({ chatId }) => {
+const ActiveChatLoader = ({ chatId }: { chatId: string }) => {
   const { setActiveChatId, setMessages, addChat, chats } = useChatStore();
   const { data } = useGetChatById(chatId);
 

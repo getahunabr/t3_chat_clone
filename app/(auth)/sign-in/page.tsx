@@ -22,7 +22,7 @@ const Page = () => {
         onClick={() =>
           signIn.social({
             provider: "github",
-            callbackUrl: "/",
+            callbackURL: "/",
           })
         }
       >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,21 +10,11 @@ import { ModelSelector } from "./model-selector";
 import { useCreateChat } from "../hooks/chat";
 import { toast } from "sonner";
 
-const MessageChatForm = ({ initialMessage, onMessageChange }) => {
+const MessageChatForm = ({ message = "", onMessageChange }) => {
   const { data: models, isPending } = useAIModels();
-  console.log("models", models);
 
   const [selectedModal, setSelectedModal] = useState(null);
-  const [message, setMessage] = useState("");
   const { mutateAsync, isPending: isChatPending } = useCreateChat();
-
-  useEffect(() => {
-    if (initialMessage) {
-      setMessage(initialMessage);
-      onMessageChange?.("");
-    }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialMessage]);
 
   const handleSubmit = async (e) => {
     try {
@@ -36,7 +26,7 @@ const MessageChatForm = ({ initialMessage, onMessageChange }) => {
       console.error("Error submitting message:", error);
       toast.error("Failed to send message.");
     } finally {
-      setMessage("");
+      onMessageChange?.("");
     }
   };
   return (
@@ -46,7 +36,7 @@ const MessageChatForm = ({ initialMessage, onMessageChange }) => {
           <Textarea
             placeholder="Type your message..."
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => onMessageChange?.(e.target.value)}
             className="min-h-15  max-h-50 resize-none border-0 bg-transparent px-4 py-3 text-base focus:visible:ring-0 focus:visible:ring-offset-0"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {

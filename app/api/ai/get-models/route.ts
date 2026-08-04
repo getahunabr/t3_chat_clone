@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
 
-export async function GET(req) {
+interface OpenRouterModel {
+  id: string;
+  name: string;
+  description: string;
+  content_length?: number;
+  pricing?: {
+    prompt?: string;
+    completion?: string;
+  };
+  architecture?: Record<string, unknown>;
+  top_providers?: Record<string, unknown>;
+}
+
+export async function GET() {
   try {
     const response = await fetch("https://openRouter.ai/api/v1/models", {
       method: "GET",
@@ -12,7 +25,7 @@ export async function GET(req) {
     if (!response.ok) {
       throw new Error(`Failed to fetch models: ${response.statusText}`);
     }
-    const data = await response.json();
+    const data = (await response.json()) as { data: OpenRouterModel[] };
 
     const freeModels = data.data.filter((model) => {
       const promptPrice = parseFloat(model.pricing?.prompt || "0");

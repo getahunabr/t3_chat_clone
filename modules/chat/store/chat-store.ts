@@ -1,10 +1,31 @@
 import { create } from "zustand";
+import type { Chat, Message } from "@prisma/client";
 
-export const useChatStore = create((set, get) => ({
+export type ChatWithMessages = Chat & { messages: Message[] };
+
+interface ChatStore {
+  chats: ChatWithMessages[];
+  messages: Message[];
+  activeChatId: string | null;
+  triggeredChats: Set<string>;
+
+  setChats: (chats: ChatWithMessages[]) => void;
+  setActiveChatId: (chatId: string | null) => void;
+  setMessages: (messages: Message[]) => void;
+
+  addChat: (chat: ChatWithMessages) => void;
+  addMessage: (message: Message) => void;
+  clearMessage: () => void;
+
+  markChatAsTriggered: (chatId: string) => void;
+  hasChatBeenTriggered: (chatId: string) => boolean;
+}
+
+export const useChatStore = create<ChatStore>()((set, get) => ({
   chats: [],
   messages: [],
   activeChatId: null,
-  triggeredChats: new Set(),
+  triggeredChats: new Set<string>(),
 
   setChats: (chats) => set({ chats }),
   setActiveChatId: (chatId) => set({ activeChatId: chatId }),

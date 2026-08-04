@@ -45,7 +45,17 @@ const CHAT_TAB_MESSAGE = [
   },
 ];
 
-const ChatWelcomeTab = ({ userName, onMessageClick, onMessageChange }) => {
+interface ChatWelcomeTabProps {
+  userName: string;
+  onMessageClick: (message: string) => void;
+  onMessageChange: () => void;
+}
+
+const ChatWelcomeTab = ({
+  userName,
+  onMessageClick,
+  onMessageChange,
+}: ChatWelcomeTabProps) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   return (
     <div className="flex flex-col items-center justify-center h-screen">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { LogOut, Settings, CreditCard, User as UserIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -16,6 +16,28 @@ import { Badge } from "@/components/ui/badge";
 import { signOut } from "@/app/lib/auth-client";
 import { useRouter } from "next/navigation";
 
+type BadgeVariant = ComponentProps<typeof Badge>["variant"];
+
+export interface UserButtonUser {
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+  createdAt: Date | string;
+}
+
+interface UserButtonProps {
+  user: UserButtonUser | null | undefined;
+  onSettings?: () => void;
+  onProfile?: () => void;
+  onBilling?: () => void;
+  showBadge?: boolean;
+  badgeText?: string;
+  badgeVariant?: BadgeVariant;
+  size?: "sm" | "md" | "lg";
+  showEmail?: boolean;
+  showMemberSince?: boolean;
+}
+
 export default function UserButton({
   user,
   onSettings,
@@ -27,7 +49,7 @@ export default function UserButton({
   size = "md",
   showEmail = true,
   showMemberSince = true,
-}) {
+}: UserButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -52,7 +74,7 @@ export default function UserButton({
     }
   };
 
-  const getUserInitials = (name, email) => {
+  const getUserInitials = (name?: string | null, email?: string | null) => {
     if (name) {
       return name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
     }
@@ -62,7 +84,7 @@ export default function UserButton({
     return "U";
   };
 
-  const formatMemberSince = (date) => {
+  const formatMemberSince = (date: Date | string) => {
     return new Intl.DateTimeFormat("en-US", {
       month: "long",
       year: "numeric",
@@ -98,7 +120,7 @@ export default function UserButton({
         )}
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-64" align="end" forceMount>
+      <DropdownMenuContent className="w-64" align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-2">
